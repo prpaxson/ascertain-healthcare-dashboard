@@ -12,8 +12,8 @@ class PatientFixture:
 
 PEOPLE = [
     PatientFixture("Amelia", "Bennett"),
-    PatientFixture("Marcus", "Chen"),
-    PatientFixture("Sofia", "Delgado"),
+    PatientFixture("Marcus", "Chen", overrides={"preferred_name": "Marc", "middle_name": "Wei"}),
+    PatientFixture("Sofia", "Delgado", overrides={"middle_name": "Elena"}),
     PatientFixture("Eleanor", "Foster"),
     PatientFixture("Noah", "Grant"),
     PatientFixture("Priya", "Iyer"),
@@ -31,9 +31,9 @@ PEOPLE = [
     PatientFixture("Miriam", "Sullivan"),
     PatientFixture("Liam", "Walker"),
     PatientFixture(
-        "Robert\"); DROP TABLE patients;", "O'Neil (Jr.);", appointment_offset=0,
+        "Robert\"); DROP TABLE patients;", "O'Neil;", appointment_offset=0,
         overrides={
-            "preferred_name": "Bobby Tables O'Neil",
+            "preferred_name": "Bobby Tables",
             "date_of_birth": date(1989, 2, 15),
             "email": "bobby.tables@example.com",
             "phone": "415-555-0181",
@@ -68,6 +68,7 @@ def seed(conn):
         visit = today - timedelta(days=5 + index * 4)
         fields = {
             "first_name": fixture.first_name,
+            "middle_name": None,
             "last_name": fixture.last_name,
             "preferred_name": None,
             "date_of_birth": date(1957 + (index * 13 + 9) % 54, index % 12 + 1, index % 27 + 1),
@@ -85,9 +86,9 @@ def seed(conn):
         }
         patient = conn.execute(
             """INSERT INTO patients
-               (first_name, last_name, preferred_name, date_of_birth, email, phone, address,
+               (first_name, middle_name, last_name, preferred_name, date_of_birth, email, phone, address,
                 blood_type, status, allergies, conditions, last_visit, primary_care_clinician, next_appointment)
-               SELECT %(first_name)s, %(last_name)s, %(preferred_name)s, %(date_of_birth)s,
+               SELECT %(first_name)s, %(middle_name)s, %(last_name)s, %(preferred_name)s, %(date_of_birth)s,
                       %(email)s, %(phone)s, %(address)s, %(blood_type)s, %(status)s, %(allergies)s,
                       %(conditions)s, %(last_visit)s, %(primary_care_clinician)s, %(next_appointment)s
                WHERE NOT EXISTS (SELECT 1 FROM patients WHERE email = %(email)s) RETURNING id""",

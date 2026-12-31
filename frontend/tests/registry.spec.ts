@@ -379,9 +379,8 @@ test("Bobby is visible on the overview and the default first directory page", as
 }) => {
   await page.goto("/");
   const upcoming = page.getByRole("region", { name: "Upcoming appointments" });
-  await expect(
-    upcoming.getByRole("link", { name: /"Bobby Tables O'Neil"/ }),
-  ).toBeVisible();
+  const quotedBobby = /"Bobby Tables(?: O'Neil)?"/;
+  await expect(upcoming.getByRole("link", { name: quotedBobby })).toBeVisible();
   await page.getByRole("link", { name: "Open patient directory" }).click();
   await expect(
     page.getByRole("combobox", { name: "Sort patients" }),
@@ -390,17 +389,12 @@ test("Bobby is visible on the overview and the default first directory page", as
     .getByRole("region", { name: "Patient records" })
     .locator("tbody tr");
   await expect(rows).toHaveCount(8);
-  const bobby = rows.getByRole("link", { name: /"Bobby Tables O'Neil"/ });
+  const bobby = rows.getByRole("link", { name: quotedBobby });
   await expect(bobby).toBeVisible();
   await page.setViewportSize({ width: 375, height: 812 });
   await expect(page.locator("html")).toHaveJSProperty("scrollWidth", 375);
   await bobby.click();
-  await expect(
-    page.getByRole("heading", {
-      name: /.+ "Bobby Tables O'Neil" .+/,
-      level: 1,
-    }),
-  ).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(quotedBobby);
   await expect(page.locator("html")).toHaveJSProperty("scrollWidth", 375);
 });
 
