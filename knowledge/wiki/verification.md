@@ -38,4 +38,10 @@ A clean export of the staged application files built and launched from the docum
 
 An isolated fresh Compose database reached revision `0006_contact_details` with 20 patients, 14 notes, and one Bobby Tables record. A second migration-service run preserved those counts. [GitHub Actions](../../.github/workflows/verify.yml) checks the required 15–20 patient range and verifies that running startup again preserves patient and note counts.
 
+## Standalone setup and API boundaries
+
+A clean checkout installed under Python 3.14 and Node 24. FastAPI migrated and seeded a fresh loopback PostgreSQL 17 database. The Vite proxy reached the API, all eight API unit tests and four frontend component tests passed, and all 10 browser cases passed against that native stack. The API smoke and edge-case suites and the 250-patient concurrent search check passed. The age-sort browser check also passed three repeated runs after it was updated to wait for the filtered response.
+
+The OpenAPI document matched before and after the router split. The README's packaging command built and archived all three container images. The [demo assets](frontend-design.md) show the synthetic worklist and the source-linked chart summary.
+
 See [frontend design](frontend-design.md) and the [development log](log.md).

@@ -1,10 +1,11 @@
-from datetime import date
+from datetime import UTC, date, datetime
 from unittest.mock import MagicMock
 
 import pytest
 from fastapi.testclient import TestClient
 from psycopg import OperationalError
 
+import models
 from db import database
 from main import app
 
@@ -90,3 +91,33 @@ def test_unexpected_host_is_rejected(api):
     response = client.get("/patients", headers={"Host": "unexpected.invalid"})
     assert response.status_code == 400
     connection.execute.assert_not_called()
+
+
+def test_visit_validation_uses_utc_date_at_local_midnight_boundary(monkeypatch):
+    class LocalDate(date):
+        @classmethod
+        def today(cls):
+            return date(2026, 12, 30)
+
+    class FixedDateTime(datetime):
+        @classmethod
+        def now(cls, tz):
+            return datetime(2026, 12, 31, 2, tzinfo=UTC).astimezone(tz)
+
+    monkeypatch.setattr(models, "date", LocalDate)
+    monkeypatch.setattr(models, "datetime", FixedDateTime)
+
+    patient = models.PatientInput(
+        first_name="Synthetic",
+        last_name="Patient",
+        date_of_birth="1980-01-01",
+        email="synthetic@example.com",
+        phone="415-555-0100",
+        address="10 Juniper Way",
+        blood_type="Unknown",
+        status="active",
+        allergies=[],
+        conditions=[],
+        last_visit="2026-12-31",
+    )
+    assert patient.last_visit == date(2026, 12, 31)

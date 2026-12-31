@@ -1,4 +1,4 @@
-from datetime import UTC, date
+from datetime import UTC, date, datetime
 from typing import Annotated, Literal
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, EmailStr, Field, StringConstraints, field_validator, model_validator
@@ -51,9 +51,10 @@ class PatientInput(InputModel):
             self.address = self.postal_address.formatted()
             if len(self.address) > 300:
                 raise ValueError("The combined address must be 300 characters or fewer.")
-        if self.date_of_birth > date.today():
+        today = datetime.now(UTC).date()
+        if self.date_of_birth > today:
             raise ValueError("Date of birth must be today or earlier.")
-        if self.last_visit and not self.date_of_birth <= self.last_visit <= date.today():
+        if self.last_visit and not self.date_of_birth <= self.last_visit <= today:
             raise ValueError("Last visit must fall between birth and today.")
         if self.next_appointment and self.next_appointment < self.date_of_birth:
             raise ValueError("Next appointment must be on or after the date of birth.")

@@ -35,3 +35,7 @@ Added the appointment worklist, preferred names and primary care metadata, optio
 ## 2026-12-30 · Verify · GitHub handoff
 
 Checked the core take-home requirements against the application and tested a clean Git export. Documented a growth path for role-based access, workflows, and real-time updates.
+
+## 2026-12-30 · Verify · Submission walkthrough
+
+Captured the worklist and mobile chart from a fresh native stack, then verified the README setup, API contract, browser suite, and release archive. Split the backend into patient, note, and summary modules and aligned calendar-date handling with the database's UTC convention. Updated how names are displayed on the worklist and chart, then checked long names at 375 px.

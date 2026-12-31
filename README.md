@@ -21,20 +21,25 @@ Change ports in `.env` if the defaults are occupied. When changing the demo data
 
 ## Demo walkthrough
 
+[Watch the 21-second demo (MP4)](knowledge/wiki/assets/walkthrough.mp4) · [View the mobile chart](knowledge/wiki/assets/chart-mobile.png)
+
+![Patient overview with 20 synthetic patients, appointment counts, and the upcoming worklist](knowledge/wiki/assets/overview.png)
+
 1. Use the overview to see appointments scheduled today and this week, and patients with a recorded visit this month. Open **Upcoming appointments** to see the next patients. Select **Open worklist** to see the full directory sorted by appointment, or select **Needs follow-up** to see that cohort.
 2. Use **Filters** to combine a primary care clinician, blood type, and last-visit dates. Age can be sorted in either direction. Search by name, email, or a chart ID such as `PT-0001`. Select **100** rows per page to try the scroll window when a page has at least 25 charts.
 3. Open Amelia Bennett’s chart and follow the older recovery evidence from **Chart summary**. Add a routine note, or use **Add a procedure** to record its date and an optional recovery estimate.
-4. Create a synthetic patient with an optional middle name and a structured address. Typing **Juniper** shows local sample addresses that fill the address fields. Update the patient’s next appointment and primary care clinician from the chart form. **Bobby Tables O’Neil** is the first upcoming appointment on a fresh install and appears in the first eight directory rows, which default to next-appointment order. Patient deletion is available under the chart’s actions menu. Use the moon or sun in the header to switch themes.
+4. Create a synthetic patient with an optional middle name and a structured address. Names display in the order `First "Preferred" Middle Last`, with optional parts omitted when blank. Typing **Juniper** shows local sample addresses that fill the address fields. Update the patient’s next appointment and primary care clinician from the chart form. **Bobby Tables O’Neil** is the first upcoming appointment on a fresh install and appears in the first eight directory rows, which default to next-appointment order. Patient deletion is available under the chart’s actions menu. Use the moon or sun in the header to switch themes.
 
 ## Local development
 
-With Python 3.13+, Node 22+, and PostgreSQL 17 running, create an empty PostgreSQL database. From the project root, install backend dependencies, then run:
+With Python 3.13+, Node 22+, and PostgreSQL 17 running, create an empty database with a login that owns it. Replace the example username and password with your PostgreSQL credentials. The API applies migrations and seeds the demo on its first launch.
 
 ```sh
+createdb -h 127.0.0.1 -U YOUR_POSTGRES_USER ascertain_demo
 python3 -m venv .venv
 .venv/bin/python -m pip install -r backend/requirements.txt
 cd backend
-DATABASE_URL=postgresql://USER:PASSWORD@127.0.0.1:5432/DB ../.venv/bin/python -m uvicorn main:app --reload --no-access-log
+DATABASE_URL='postgresql://YOUR_POSTGRES_USER:YOUR_PASSWORD@127.0.0.1:5432/ascertain_demo' ../.venv/bin/python -m uvicorn main:app --reload --no-access-log
 ```
 
 In a second terminal:
@@ -45,14 +50,16 @@ npm ci
 npm run dev
 ```
 
-Vite proxies `/api` to FastAPI. Set `API_PROXY_TARGET` in the frontend shell to use a different backend address. Run `npm run build`, `npm run lint`, or `npm run format` from `frontend`.
+Open [localhost:5173](http://localhost:5173). Vite proxies `/api` to FastAPI. Set `API_PROXY_TARGET` in the frontend shell to use a different backend address. Run `npm run build`, `npm run lint`, or `npm run format` from `frontend`.
 
 ## Tests
 
 Run API and UI unit tests without PostgreSQL:
 
 ```sh
-(cd backend && python -m pip install -r requirements-dev.txt && python -m pytest -q)
+python3 -m venv .venv
+.venv/bin/python -m pip install -r backend/requirements-dev.txt
+(cd backend && ../.venv/bin/python -m pytest -q)
 (cd frontend && npm ci && npm run test:unit)
 ```
 

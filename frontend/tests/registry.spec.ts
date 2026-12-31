@@ -284,12 +284,13 @@ test("schedule worklist shows a patient entered in the chart form", async ({
   page,
 }) => {
   const today = new Date().toISOString().slice(0, 10);
-  const name = "Schedule <b>Reviewer</b>";
+  const preferredName = "Schedule <b>Reviewer</b>";
+  const displayedName = `Synthetic "${preferredName}" Example Reviewer`;
   await page.goto("/patients/new");
   await page.getByRole("textbox", { name: "First name" }).fill("Synthetic");
   await page.getByRole("textbox", { name: "Last name" }).fill("Reviewer");
   await page.getByLabel("Middle name (optional)").fill("Example");
-  await page.getByLabel("Preferred name (optional)").fill(name);
+  await page.getByLabel("Preferred name (optional)").fill(preferredName);
   await page.getByLabel("Date of birth").fill("1980-01-01");
   await page
     .getByRole("textbox", { name: "Email" })
@@ -308,7 +309,10 @@ test("schedule worklist shows a patient entered in the chart form", async ({
   await expect(page).toHaveURL(/\/patients\/\d+$/);
   const chartId = new URL(page.url()).pathname.split("/").at(-1);
   try {
-    const heading = page.getByRole("heading", { name, exact: true });
+    const heading = page.getByRole("heading", {
+      name: displayedName,
+      exact: true,
+    });
     await expect(heading).toBeVisible();
     await expect(heading.locator("b")).toHaveCount(0);
     await expect(page.getByText("Dr. Ellis", { exact: true })).toBeVisible();
@@ -333,7 +337,7 @@ test("schedule worklist shows a patient entered in the chart form", async ({
       name: "Upcoming appointments",
     });
     await expect(
-      upcoming.getByRole("link", { name: /Schedule/ }),
+      upcoming.getByRole("link").filter({ hasText: displayedName }),
     ).toBeVisible();
     await upcoming.getByRole("link", { name: "Open worklist" }).click();
     await expect(
@@ -376,7 +380,7 @@ test("Bobby is visible on the overview and the default first directory page", as
   await page.goto("/");
   const upcoming = page.getByRole("region", { name: "Upcoming appointments" });
   await expect(
-    upcoming.getByRole("link", { name: /Bobby Tables O'Neil/ }),
+    upcoming.getByRole("link", { name: /"Bobby Tables O'Neil"/ }),
   ).toBeVisible();
   await page.getByRole("link", { name: "Open patient directory" }).click();
   await expect(
@@ -386,9 +390,18 @@ test("Bobby is visible on the overview and the default first directory page", as
     .getByRole("region", { name: "Patient records" })
     .locator("tbody tr");
   await expect(rows).toHaveCount(8);
+  const bobby = rows.getByRole("link", { name: /"Bobby Tables O'Neil"/ });
+  await expect(bobby).toBeVisible();
+  await page.setViewportSize({ width: 375, height: 812 });
+  await expect(page.locator("html")).toHaveJSProperty("scrollWidth", 375);
+  await bobby.click();
   await expect(
-    rows.getByRole("link", { name: /Bobby Tables O'Neil/ }),
+    page.getByRole("heading", {
+      name: /.+ "Bobby Tables O'Neil" .+/,
+      level: 1,
+    }),
   ).toBeVisible();
+  await expect(page.locator("html")).toHaveJSProperty("scrollWidth", 375);
 });
 
 test("overview counts render and clinician filters combine with both age sorts", async ({
@@ -410,18 +423,35 @@ test("overview counts render and clinician filters combine with both age sorts",
   expect(new Set(heights).size).toBe(1);
   await page.getByRole("button", { name: "Apply filters" }).click();
   const sort = page.getByRole("combobox", { name: "Sort patients" });
-  await sort.selectOption("age");
-  await expect(page).toHaveURL(/sort=age(?:&|$)/);
   const records = page.getByRole("region", { name: "Patient records" });
-  await expect(records).toHaveAttribute("aria-busy", "false");
-  const ages = async () =>
+  const displayedAges = async () =>
     (await records.locator("tbody td.age").allTextContents()).map((text) =>
       Number(text.match(/\d+/)?.[0]),
     );
-  const oldest = await ages();
+
+  async function sortByAge(order: "age" | "age_asc") {
+    // A settled previous page can still be visible while the new query starts.
+    const response = page.waitForResponse((response) => {
+      const url = new URL(response.url());
+      return (
+        url.pathname === "/api/patients" &&
+        url.searchParams.get("sort") === order &&
+        url.searchParams.get("clinician") === "Dr. Hana Park" &&
+        response.ok()
+      );
+    });
+    await sort.selectOption(order);
+    await expect(page).toHaveURL(
+      (url) => url.searchParams.get("sort") === order,
+    );
+    const pageData = (await (await response).json()) as PatientPage;
+    const ages = pageData.items.map((patient) => patient.age);
+    await expect.poll(displayedAges).toEqual(ages);
+    return ages;
+  }
+
+  const oldest = await sortByAge("age");
   expect(oldest.length).toBeGreaterThan(1);
   expect(oldest).toEqual([...oldest].sort((a, b) => b - a));
-  await sort.selectOption("age_asc");
-  await expect(records).toHaveAttribute("aria-busy", "false");
-  expect(await ages()).toEqual([...oldest].reverse());
+  expect(await sortByAge("age_asc")).toEqual([...oldest].reverse());
 });

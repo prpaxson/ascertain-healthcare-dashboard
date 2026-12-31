@@ -1,5 +1,5 @@
 from dataclasses import dataclass, field
-from datetime import date, timedelta
+from datetime import UTC, date, datetime, timedelta
 
 
 @dataclass(frozen=True)
@@ -58,7 +58,8 @@ def seed(conn):
     ).fetchone() is None:
         return
 
-    today = date.today()
+    # Match the API connection's UTC date when running outside Docker.
+    today = datetime.now(UTC).date()
     clinicians = ("Dr. Hana Park", "Dr. Devon Reed", "Dr. Mira Singh")
     for index, fixture in enumerate(PEOPLE):
         offset = fixture.appointment_offset

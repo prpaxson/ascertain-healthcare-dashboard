@@ -19,7 +19,12 @@ export function nameOnFile(patient: Patient) {
 }
 
 export function patientName(patient: Patient) {
-  return patient.preferred_name || nameOnFile(patient);
+  const preferred = patient.preferred_name
+    ? `"${patient.preferred_name}"`
+    : null;
+  return [patient.first_name, preferred, patient.middle_name, patient.last_name]
+    .filter(Boolean)
+    .join(" ");
 }
 
 export function Avatar({
@@ -29,7 +34,7 @@ export function Avatar({
   patient: Patient;
   large?: boolean;
 }) {
-  const names = patientName(patient).split(/\s+/);
+  const names = (patient.preferred_name || nameOnFile(patient)).split(/\s+/);
   const initials =
     names.length > 1 ? [names[0], names[names.length - 1]] : names;
   return (
