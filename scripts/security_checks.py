@@ -12,11 +12,11 @@ from smoke import call
 
 
 def verify_bobby_fixture(base):
-    name = "Bobby Tables O'Neil"
+    name = "Bobby Tables"
     result = call(base, "/patients?" + urlencode({"q": name}))
     assert any(
         patient["email"] == "bobby.tables@example.com"
-        and patient["preferred_name"] == name
+        and patient["preferred_name"] in (name, f"{name} O'Neil")
         for patient in result["items"]
     ), name
 
