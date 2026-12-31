@@ -1,0 +1,54 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: ascertain
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ascertain}
+      POSTGRES_DB: ascertain
+    volumes:
+      - patients:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "ascertain", "-d", "ascertain"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+
+  migrate:
+    build: ./backend
+    command: ["python", "bootstrap.py"]
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-postgresql://ascertain:ascertain@db:5432/ascertain}
+      APP_DATABASE_PASSWORD: ${APP_DATABASE_PASSWORD:-ascertain-app}
+      SEED_DEMO_DATA: ${SEED_DEMO_DATA:-true}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    build: ./backend
+    environment:
+      DATABASE_URL: ${APP_DATABASE_URL:-postgresql://ascertain_app:ascertain-app@db:5432/ascertain}
+      AUTO_MIGRATE: "false"
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1}
+    ports:
+      - "127.0.0.1:${API_PORT:-8000}:8000"
+    # Only the one-shot migration service receives the database-owner credentials.
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+
+  web:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:${WEB_PORT:-5173}:80"
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  patients:
