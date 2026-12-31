@@ -17,7 +17,7 @@ Stop the stack with `docker compose down`. The named volume retains chart change
 - API and Swagger UI at [localhost:8000/docs](http://localhost:8000/docs)
 - Liveness at [localhost:8000/health](http://localhost:8000/health)
 
-Change ports in `.env` if the defaults are occupied. When changing the demo database password, change the password in both `POSTGRES_PASSWORD` and `DATABASE_URL`, URL-encoding it in the latter as necessary. The named database volume preserves changes across restarts. The one-shot migration service applies Alembic, starting from `backend/schema.sql` on a fresh database. The shared list in `backend/seed.py` loads 21 synthetic patients on first startup. The API then connects using a separate limited login. To change the runtime password, update `APP_DATABASE_PASSWORD` and `APP_DATABASE_URL` together. Set `SEED_DEMO_DATA=false` before first startup to begin with an empty registry.
+Change ports in `.env` if the defaults are occupied. When changing the demo database password, change the password in both `POSTGRES_PASSWORD` and `DATABASE_URL`, URL-encoding it in the latter as necessary. The named database volume preserves changes across restarts. The one-shot migration service applies Alembic, starting from `backend/schema.sql` on a fresh database. The shared list in `backend/seed.py` loads 20 synthetic patients on first startup. The API then connects using a separate limited login. To change the runtime password, update `APP_DATABASE_PASSWORD` and `APP_DATABASE_URL` together. Set `SEED_DEMO_DATA=false` before first startup to begin with an empty registry.
 
 ## Demo walkthrough
 

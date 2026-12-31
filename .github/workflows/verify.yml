@@ -38,9 +38,23 @@ jobs:
           npm run lint
           npm run test:unit
           npm run build
-      - name: Compose integration and load tests
+      - name: Compose startup and seed checks
         run: |
           docker compose up --build --detach --wait --wait-timeout 90
+          seed_counts() {
+            docker compose exec -T db psql -U ascertain -d ascertain -v ON_ERROR_STOP=1 -Atc \
+              'SELECT (SELECT count(*) FROM patients), (SELECT count(*) FROM notes);'
+          }
+          before=$(seed_counts)
+          patients=${before%%|*}
+          printf 'Initial patient and note counts %s\n' "$before"
+          (( patients >= 15 && patients <= 20 ))
+          docker compose run --rm --no-deps migrate
+          after=$(seed_counts)
+          printf 'Patient and note counts after repeating startup %s\n' "$after"
+          [[ "$before" == "$after" ]]
+      - name: Compose integration and load tests
+        run: |
           python scripts/smoke.py http://127.0.0.1:5173/api
           python scripts/edge_cases.py
           python scripts/security_checks.py

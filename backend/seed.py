@@ -30,7 +30,6 @@ PEOPLE = [
     PatientFixture("Nina", "Shah"),
     PatientFixture("Miriam", "Sullivan"),
     PatientFixture("Liam", "Walker"),
-    PatientFixture("Zoe", "Young"),
     PatientFixture(
         "Robert\"); DROP TABLE patients;", "O'Neil (Jr.);", appointment_offset=0,
         overrides={

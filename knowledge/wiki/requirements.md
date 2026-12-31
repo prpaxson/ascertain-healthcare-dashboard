@@ -4,7 +4,7 @@ Source: [Assignment brief entry in the source register](../raw/2026-12-30-source
 
 | Area | Demo implementation |
 | --- | --- |
-| Foundation | React with TypeScript and Vite, FastAPI, PostgreSQL, and 21 synthetic patients |
+| Foundation | React with TypeScript and Vite, FastAPI, PostgreSQL, and 20 synthetic patients |
 | Directory | Responsive navigation, chart links, server-side search, status filters, sorting, and pagination |
 | Scheduling demo | Preferred names, a primary care clinician, one editable appointment date, and an upcoming overview worklist |
 | Routes | Overview, directory, individual chart, new chart, edit chart, and a 404 |

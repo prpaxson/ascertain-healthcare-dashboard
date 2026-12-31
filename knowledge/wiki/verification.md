@@ -34,6 +34,8 @@ The review reset recreated the active database from the baseline schema and late
 
 ## GitHub handoff check
 
-A clean export of the staged application files built and launched from the documented Compose setup. Smoke, API edge cases, security regressions, the runtime database-role check, the 250-patient concurrent load check, and all 10 browser tests passed. FastAPI unit tests, React component tests, ESLint, and the production frontend build also passed locally. The staged file audit excluded development caches, database volumes, local Docker configuration, and environment overrides. It checked relative Markdown links and common credential patterns. The hosted GitHub Actions workflow can be verified after publication.
+A clean export of the staged application files built and launched from the documented Compose setup. Smoke, API edge cases, security regressions, the runtime database-role check, the 250-patient concurrent load check, and all 10 browser tests passed. FastAPI unit tests, React component tests, ESLint, and the production frontend build also passed locally. The staged file audit excluded development caches, database volumes, local Docker configuration, and environment overrides. It checked relative Markdown links and common credential patterns. The hosted GitHub Actions workflow also passed after publication.
+
+An isolated fresh Compose database reached revision `0006_contact_details` with 20 patients, 14 notes, and one Bobby Tables record. A second migration-service run preserved those counts. [GitHub Actions](../../.github/workflows/verify.yml) checks the required 15–20 patient range and verifies that running startup again preserves patient and note counts.
 
 See [frontend design](frontend-design.md) and the [development log](log.md).
