@@ -77,6 +77,10 @@ npm run test:e2e
 
 Set `PLAYWRIGHT_CHANNEL=chrome` to use installed Chrome or `DEMO_URL` to target a different preview. The browser tests simulate delayed requests and network failures, and exercise real Compose routes at 375px.
 
+## Time spent
+
+I spent about 3 hours on the take-home total.
+
 ## Architecture
 
 - **React, TypeScript, Vite, and React Router.** TanStack Query manages remote state and invalidates affected views after writes. Directory filters and pagination live in the URL. Search input stays responsive while requests are debounced and superseded requests are cancelled.

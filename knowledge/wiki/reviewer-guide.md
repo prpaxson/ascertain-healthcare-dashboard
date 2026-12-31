@@ -1,5 +1,9 @@
 # Reviewer guide
 
+## Time spent
+
+I spent about 3 hours on the take-home total.
+
 ## Start with one chart
 
 Start with **Upcoming appointments** to see today’s worklist. Bobby Tables O’Neil is due first on the fresh synthetic schedule. The directory also defaults to appointment order so his chart is on the first page. Open Amelia Bennett’s chart and follow the **Source note** underneath her documented recovery. That note predates the three excerpts below it.
